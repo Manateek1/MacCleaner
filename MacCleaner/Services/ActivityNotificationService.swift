@@ -54,17 +54,16 @@ protocol ActivityNotificationClient: AnyObject {
 final class ActivityNotificationService {
     static let shared = ActivityNotificationService()
 
-    private let client: ActivityNotificationClient
+    private lazy var client: ActivityNotificationClient = SystemActivityNotificationClient()
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
-        self.client = SystemActivityNotificationClient()
         self.defaults = defaults
     }
 
     init(client: ActivityNotificationClient, defaults: UserDefaults = .standard) {
-        self.client = client
         self.defaults = defaults
+        self.client = client
     }
 
     func enable(_ kind: ActivityNotificationKind) async -> ActivityNotificationEnableResult {
