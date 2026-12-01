@@ -19,6 +19,10 @@ enum ScanKind: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    func supportsReview(for kind: ScanKind) -> Bool {
+        self == .smart || self == kind
+    }
+
     func includesInReview(categories: [FindingCategory]) -> Bool {
         switch self {
         case .smart: return true
@@ -333,6 +337,12 @@ struct ScanResult: Codable, Sendable {
     let wasTruncated: Bool
     let space: SpaceSnapshot?
     let duplicateKeepPreference: DuplicateKeepPreference
+
+    var isWholeMac: Bool { rootPath == "/" }
+
+    var scopeName: String {
+        isWholeMac ? "Whole Mac" : URL(fileURLWithPath: rootPath).lastPathComponent
+    }
 
     var displayedSkippedLocations: [String] {
         Array(skippedLocations.prefix(5))

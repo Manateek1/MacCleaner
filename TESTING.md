@@ -9,10 +9,11 @@ Trash.
 
 Navigation tests verify that the nine numbered shortcuts are unique and map in
 order, and that the shared navigation model changes sections as expected.
-Hosted UI tests navigate through all 22 primary sidebar sections and verify
-that the menu-bar icon opens a visible System Monitor panel with CPU and storage
-cards. They also verify Command-8 navigation to Privacy & Permissions and scroll
-sidebar rows fully into view before clicking them. The menu-bar panel layout
+Hosted UI tests cover all 23 sidebar destinations, Home shortcuts, and
+Command-8 navigation to Privacy & Permissions. A disposable folder test covers
+duplicate matching, search, cancellation of a Trash confirmation, and reopening
+the latest review from Home. The menu-bar test opens the System Monitor panel
+and verifies that CPU and storage are visible. The menu-bar panel layout
 test also measures the hosted SwiftUI view and guards against a collapsed,
 one-line window by requiring its intended minimum size.
 

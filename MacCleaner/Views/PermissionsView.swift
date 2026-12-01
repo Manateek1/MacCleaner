@@ -89,10 +89,14 @@ struct PermissionsView: View {
                     : (model.standardFoldersChecked
                         ? "Enable Mac Cleaner under Full Disk Access in System Settings, then return and scan. You only need to do this once."
                         : "Mac Cleaner checks whether Documents and Downloads can be opened after you accept the first-run notice. It does not read your files before that."),
-                actionTitle: model.standardFoldersAccessible ? "Open Smart Scan" : "Open Full Disk Access Settings",
+                actionTitle: model.standardFoldersChecked && !model.standardFoldersAccessible
+                    ? "Open Full Disk Access Settings" : "Open Smart Scan",
                 action: {
-                    if model.standardFoldersAccessible { onOpenSmartScan() }
-                    else { model.openFullDiskAccessSettings() }
+                    if model.standardFoldersChecked && !model.standardFoldersAccessible {
+                        model.openFullDiskAccessSettings()
+                    } else {
+                        onOpenSmartScan()
+                    }
                 }
             )
 

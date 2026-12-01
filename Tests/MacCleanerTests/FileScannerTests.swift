@@ -575,7 +575,7 @@ final class FileScannerTests: XCTestCase {
     }
 
     @MainActor
-    func testScanViewModelRestoresSavedReviewWithoutGrantingCleanupAccess() throws {
+    func testScanViewModelRestoresSavedReviewWithoutGrantingCleanupAccess() async throws {
         let directory = try temporaryFolder()
         let storageDirectory = directory.appendingPathComponent("review-storage", isDirectory: true)
         let resultStore = ScanResultStore(directoryURL: storageDirectory)
@@ -593,6 +593,12 @@ final class FileScannerTests: XCTestCase {
             fullDiskAccessProbe: { false }
         )
 
+        XCTAssertTrue(model.isRestoringReview)
+        XCTAssertTrue(model.scanControlsDisabled)
+        for _ in 0..<100 where model.isRestoringReview {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertFalse(model.isRestoringReview)
         XCTAssertEqual(model.currentResult?.items.first?.path, result.items.first?.path)
         XCTAssertTrue(model.hasSavedFullDiskReview)
         XCTAssertFalse(model.standardFoldersAccessible)

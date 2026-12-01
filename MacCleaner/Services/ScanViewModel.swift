@@ -6,6 +6,7 @@ import Foundation
 final class ScanViewModel: ObservableObject {
     @Published private(set) var currentResult: ScanResult?
     @Published private(set) var progress = ScanProgress(stage: "Ready to scan", filesVisited: 0, bytesVisited: 0)
+    @Published private(set) var activeScanSection: AppSection?
     @Published private(set) var isScanning = false
     @Published private(set) var isCleaning = false
     @Published private(set) var isPreparingFirstScan = false
@@ -19,8 +20,9 @@ final class ScanViewModel: ObservableObject {
     @Published private(set) var excludedScanPaths: [String]
     @Published private(set) var savedScanFolders: [SavedScanFolder]
     @Published private(set) var scanNoticeAccepted: Bool
-    @Published private(set) var scanSetupRequested = false
+    @Published private(set) var scanSetupKind: ScanKind?
     @Published private(set) var hasSavedFullDiskReview = false
+    @Published private(set) var isRestoringReview = false
     @Published private(set) var scanResultPersistenceMessage: String?
     @Published private(set) var appSecurityReport: ApplicationSecurityAuditReport?
     @Published private(set) var appSecurityCheckedAt: Date?
@@ -41,7 +43,7 @@ final class ScanViewModel: ObservableObject {
     }
     @Published var trashConfirmationPresented = false
 
-    let activity = ActivityStore()
+    let activity: ActivityStore
     private let scanner: any ScanServicing
     private let scanNoticeStore: ScanAccessAcknowledgementStore
     private let scanExclusionStore: ScanExclusionStore
@@ -50,6 +52,7 @@ final class ScanViewModel: ObservableObject {
     private let iCloudDesktopBookmarkStore: ICloudDesktopBookmarkStore
     private let fullDiskAccessProbe: @Sendable () -> Bool
     private var scanTask: Task<Void, Never>?
+    private var activeScanID: UUID?
     private var selectedRoot: URL?
     private var folderAccess: ScopedFolderAccess?
     private var iCloudDesktopAccess: ScopedFolderAccess?
@@ -63,6 +66,7 @@ final class ScanViewModel: ObservableObject {
         scanResultStore: ScanResultStore = ScanResultStore(),
         iCloudDesktopBookmarkStore: ICloudDesktopBookmarkStore = ICloudDesktopBookmarkStore(),
         fullDiskAccessProbe: @escaping @Sendable () -> Bool = { FullDiskAccessProbe.hasAccess() },
+        activity: ActivityStore? = nil,
         scanner: any ScanServicing = FileScanner()
     ) {
         self.scanNoticeStore = scanNoticeStore
@@ -72,28 +76,43 @@ final class ScanViewModel: ObservableObject {
         self.iCloudDesktopBookmarkStore = iCloudDesktopBookmarkStore
         self.fullDiskAccessProbe = fullDiskAccessProbe
         self.scanner = scanner
+        self.activity = activity ?? ActivityStore()
         scanNoticeAccepted = scanNoticeStore.hasAccepted
         standardFoldersAccessible = false
         iCloudDesktopAccessSaved = iCloudDesktopBookmarkStore.hasBookmark
         excludedScanPaths = scanExclusionStore.paths
         savedScanFolders = savedScanFolderStore.folders
-        do {
-            if let result = try scanResultStore.load() {
-                currentResult = result
-                hasSavedFullDiskReview = true
-                progress = ScanProgress(
-                    stage: "Saved full-disk review ready",
-                    filesVisited: result.filesVisited,
-                    bytesVisited: result.bytesVisited,
-                    entriesVisited: result.entriesVisited
-                )
-                if standardFoldersAccessible { selectedRoot = URL(fileURLWithPath: "/", isDirectory: true) }
+        hasSavedFullDiskReview = scanResultStore.hasSavedResult
+        if hasSavedFullDiskReview {
+            isRestoringReview = true
+            Task { [weak self] in
+                let saved = await Task.detached(priority: .utility) {
+                    Result { try scanResultStore.load() }
+                }.value
+                guard let self else { return }
+                defer { self.isRestoringReview = false }
+                switch saved {
+                case .success(let result):
+                    self.hasSavedFullDiskReview = result != nil
+                    guard let result else { return }
+                    self.currentResult = result
+                    self.progress = ScanProgress(
+                        stage: "Saved full-disk review ready", filesVisited: result.filesVisited,
+                        bytesVisited: result.bytesVisited, entriesVisited: result.entriesVisited
+                    )
+                    if self.standardFoldersAccessible {
+                        self.selectedRoot = URL(fileURLWithPath: "/", isDirectory: true)
+                    }
+                case .failure:
+                    self.scanResultPersistenceMessage = "Mac Cleaner couldn’t reopen the saved review. Run a new full-disk scan, or clear the saved review in Settings."
+                }
             }
-        } catch {
-            hasSavedFullDiskReview = scanResultStore.hasSavedResult
-            scanResultPersistenceMessage = "Mac Cleaner couldn’t reopen the saved review. Run a new full-disk scan, or clear the saved review in Settings."
         }
     }
+
+    var scanControlsDisabled: Bool { isScanning || isCleaning || isRestoringReview }
+
+    var hasReviewFileAccess: Bool { selectedRoot != nil }
 
     var selectedItems: [ScanItem] {
         guard !selectedPaths.isEmpty else { return [] }
@@ -112,6 +131,7 @@ final class ScanViewModel: ObservableObject {
     }
 
     func chooseFolder(for kind: ScanKind) {
+        guard !scanControlsDisabled else { return }
         let panel = NSOpenPanel()
         panel.title = "Choose a specific folder to scan"
         panel.message = "Mac Cleaner scans only this folder. Scanning is read-only."
@@ -130,9 +150,9 @@ final class ScanViewModel: ObservableObject {
     }
 
     func scanDisk(for kind: ScanKind) {
-        guard !isScanning, !isCleaning else { return }
+        guard !scanControlsDisabled else { return }
         guard scanNoticeAccepted else {
-            scanSetupRequested = true
+            scanSetupKind = kind
             return
         }
         if standardFoldersChecked && !standardFoldersAccessible {
@@ -199,7 +219,7 @@ final class ScanViewModel: ObservableObject {
     }
 
     func scanSavedFolder(_ path: String) {
-        guard !isScanning, !isCleaning else { return }
+        guard !scanControlsDisabled else { return }
         do {
             guard let resolution = try savedScanFolderStore.resolve(path) else {
                 errorMessage = "That saved folder is no longer available. Remove it and add the folder again."
@@ -218,14 +238,14 @@ final class ScanViewModel: ObservableObject {
     }
 
     func clearScanSetupRequest() {
-        scanSetupRequested = false
+        scanSetupKind = nil
     }
 
-    func acceptScanNoticeAndStart(includePhotosAccess: Bool, onScanStarted: @escaping () -> Void) {
+    func acceptScanNoticeAndStart(kind: ScanKind, includePhotosAccess: Bool, onScanStarted: @escaping () -> Void) {
         guard !isPreparingFirstScan else { return }
         scanNoticeStore.accept()
         scanNoticeAccepted = true
-        scanSetupRequested = false
+        scanSetupKind = nil
         isPreparingFirstScan = true
         Task { [weak self] in
             guard let self else { return }
@@ -236,7 +256,7 @@ final class ScanViewModel: ObservableObject {
             ) {
                 _ = await PhotoLibraryAccess.requestAuthorization()
             }
-            self.scanDisk(for: .smart)
+            self.scanDisk(for: kind)
             if self.isScanning { onScanStarted() }
         }
     }
@@ -248,8 +268,19 @@ final class ScanViewModel: ObservableObject {
         return URL(fileURLWithPath: "/", isDirectory: true)
     }
 
-    func startScan(at folder: URL, kind: ScanKind) {
-        guard !isScanning, !isCleaning else { return }
+    func scanDownloads() {
+        let downloads = SafeFilePolicy.accountHome.appendingPathComponent("Downloads", isDirectory: true)
+        startScan(at: downloads, kind: .smart, from: .downloads)
+    }
+
+    func startScan(at folder: URL, kind: ScanKind, from section: AppSection? = nil) {
+        guard !scanControlsDisabled else { return }
+        let previousResult = currentResult
+        let previousRoot = selectedRoot
+        let previousTrashResult = lastTrashResult
+        let scanID = UUID()
+        activeScanID = scanID
+        activeScanSection = section ?? AppSection(scanKind: kind)
         if folderAccess?.url.standardizedFileURL.path != folder.standardizedFileURL.path {
             folderAccess?.stop()
             folderAccess = folder.standardizedFileURL.path == "/" ? nil : ScopedFolderAccess(url: folder)
@@ -263,10 +294,7 @@ final class ScanViewModel: ObservableObject {
         errorMessage = nil
         currentResult = nil
         lastTrashResult = nil
-        if SmartScanSecurityReviewPolicy.shouldRunAppSecurity(kind: kind, root: folder) {
-            appSecurityReport = nil
-            appSecurityCheckedAt = nil
-        }
+        trashConfirmationPresented = false
         duplicateKeeperChoices.removeAll()
         selectedPaths.removeAll()
         isScanning = true
@@ -283,17 +311,25 @@ final class ScanViewModel: ObservableObject {
         scanTask = Task { [weak self] in
             guard let self else { return }
             defer {
+                activeScanID = nil
+                activeScanSection = nil
                 isScanning = false
                 scanTask = nil
             }
             do {
                 let result = try await scanner.scan(request) { [weak self] update in
                     Task { @MainActor [weak self] in
-                        self?.progress = update
+                        guard let self, self.activeScanID == scanID, self.currentResult == nil else { return }
+                        self.progress = update
                     }
                 }
+                try Task.checkCancellation()
                 currentResult = result
                 selectedRoot = folder
+                progress = ScanProgress(
+                    stage: "Review ready", filesVisited: result.filesVisited,
+                    bytesVisited: result.bytesVisited, entriesVisited: result.entriesVisited
+                )
                 if result.cloudDesktopAccessUnavailable == true {
                     iCloudDesktopAccessStatus = "macOS still hasn't opened iCloud Desktop. Allow Desktop Access once in Settings, then scan again."
                 } else if let count = result.cloudFilesLocallyAvailable {
@@ -304,6 +340,8 @@ final class ScanViewModel: ObservableObject {
                 }
                 storage = StorageSnapshot.current()
                 if SmartScanSecurityReviewPolicy.shouldRunAppSecurity(kind: kind, root: folder) {
+                    appSecurityReport = nil
+                    appSecurityCheckedAt = nil
                     await runAppSecurityReview(after: result)
                 }
                 activity.record(
@@ -314,21 +352,28 @@ final class ScanViewModel: ObservableObject {
                     kind: .scan
                 )
                 await ActivityNotificationService.shared.notifyIfEnabled(.scanCompleted)
-            } catch is CancellationError {
-                progress = ScanProgress(stage: "Scan cancelled", filesVisited: progress.filesVisited, bytesVisited: progress.bytesVisited)
-                selectedRoot = nil
-                folderAccess?.stop()
-                folderAccess = nil
-                iCloudDesktopAccess?.stop()
-                iCloudDesktopAccess = nil
             } catch {
-                errorMessage = error.localizedDescription
-                progress = ScanProgress(stage: "Scan failed", filesVisited: progress.filesVisited, bytesVisited: progress.bytesVisited)
-                selectedRoot = nil
+                let cancelled = error is CancellationError || Task.isCancelled
+                if !cancelled { errorMessage = error.localizedDescription }
+                progress = ScanProgress(
+                    stage: cancelled ? "Scan cancelled" : "Scan failed",
+                    filesVisited: progress.filesVisited, bytesVisited: progress.bytesVisited,
+                    entriesVisited: progress.entriesVisited
+                )
                 folderAccess?.stop()
                 folderAccess = nil
                 iCloudDesktopAccess?.stop()
                 iCloudDesktopAccess = nil
+                currentResult = previousResult
+                lastTrashResult = previousTrashResult
+                if previousResult?.isWholeMac == true, standardFoldersChecked {
+                    selectedRoot = standardFoldersAccessible ? URL(fileURLWithPath: "/", isDirectory: true) : nil
+                } else {
+                    selectedRoot = previousRoot
+                }
+                if let root = selectedRoot, root.path != "/" {
+                    folderAccess = ScopedFolderAccess(url: root)
+                }
             }
         }
     }
@@ -472,6 +517,7 @@ final class ScanViewModel: ObservableObject {
     }
 
     func forgetSavedFullDiskReview() {
+        guard !scanControlsDisabled else { return }
         do {
             try scanResultStore.clear()
             hasSavedFullDiskReview = false
@@ -494,7 +540,7 @@ final class ScanViewModel: ObservableObject {
     }
 
     func toggleSelection(for item: ScanItem) {
-        guard !isCleaning else { return }
+        guard !isScanning, !isCleaning else { return }
         if selectedPaths.contains(item.path) {
             selectedPaths.remove(item.path)
             return
@@ -524,7 +570,7 @@ final class ScanViewModel: ObservableObject {
     }
 
     func chooseDuplicateKeeper(for item: ScanItem, among reviewedItems: [ScanItem]? = nil) {
-        guard !isCleaning,
+        guard !isScanning, !isCleaning,
               let groupID = item.duplicateGroupID,
               let root = selectedRoot,
               let result = currentResult else { return }
@@ -547,16 +593,14 @@ final class ScanViewModel: ObservableObject {
     }
 
     func selectAllEligible(from visibleItems: [ScanItem]? = nil) {
-        guard !isCleaning, let result = currentResult, let root = selectedRoot else { return }
+        guard !isScanning, !isCleaning, let result = currentResult, let root = selectedRoot else { return }
         let visiblePaths = Set((visibleItems ?? result.items).map(\.path))
         var selection = selectedPaths.subtracting(visiblePaths)
         for item in result.items where visiblePaths.contains(item.path) {
             guard item.categories.allSatisfy({ $0 == .cacheCandidate || $0 == .aiCacheCandidate }),
-                  SafeFilePolicy.isInside(item.path, root: root.path),
-                  !SafeFilePolicy.isEssentialSystemLocation(item.path),
-                  !SafeFilePolicy.containsProtectedPathComponent(item.path),
-                  !SafeFilePolicy.requiresExtraConfirmation(path: item.path, categories: item.categories),
-                  item.duplicateGroupID == nil else { continue }
+                  item.duplicateGroupID == nil,
+                  case .allowed(requiresExtraConfirmation: false) = SafeFilePolicy.assess(item, inside: root)
+            else { continue }
             selection.insert(item.path)
         }
         selectedPaths = selection
@@ -568,12 +612,12 @@ final class ScanViewModel: ObservableObject {
     }
 
     func requestTrashSelected() {
-        guard !isCleaning, !selectedItems.isEmpty else { return }
+        guard !isScanning, !isCleaning, !selectedItems.isEmpty else { return }
         trashConfirmationPresented = true
     }
 
     func moveSelectedToTrash() {
-        guard !isCleaning, let root = selectedRoot else { return }
+        guard !isScanning, !isCleaning, let root = selectedRoot else { return }
         let items = selectedItems
         guard !items.isEmpty else { return }
         let allCandidates = currentResult?.items ?? []

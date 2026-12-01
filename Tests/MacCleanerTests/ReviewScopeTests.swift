@@ -2,6 +2,15 @@ import XCTest
 @testable import MacCleaner
 
 final class ReviewScopeTests: XCTestCase {
+    func testOnlySmartScanCanSupplyReviewsForOtherTools() {
+        for scan in ScanKind.allCases {
+            for review in ScanKind.allCases {
+                XCTAssertEqual(scan.supportsReview(for: review), scan == .smart || scan == review)
+            }
+            XCTAssertEqual(AppSection(scanKind: scan).scanKind, scan)
+        }
+    }
+
     func testSpecializedToolsExcludeUnrelatedSmartScanFindings() {
         XCTAssertFalse(ScanKind.duplicates.includesInReview(categories: [.largeFile]))
         XCTAssertFalse(ScanKind.largeAndOld.includesInReview(categories: [.exactDuplicate]))

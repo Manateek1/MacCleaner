@@ -4,150 +4,22 @@ import QuickLookUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-enum AppSection: String, CaseIterable, Hashable, Identifiable {
-    case overview
-    case smartScan
-    case largeFiles
-    case downloads
-    case duplicates
-    case similarPhotos
-    case junk
-    case aiClutter
-    case localModels
-    case privacyCleanup
-    case spaceLens
-    case performance
-    case maintenance
-    case applications
-    case appUpdates
-    case appSecurity
-    case malwareScan
-    case appLeftovers
-    case startup
-    case deviceBackups
-    case xcodeStorage
-    case diagnosticReports
-    case screenCleaning
-    case trash
-    case tools
-    case permissions
-    case activity
-    case settings
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .overview: "Overview"
-        case .smartScan: "Smart Scan"
-        case .largeFiles: "Large & Old Files"
-        case .downloads: "Downloads"
-        case .duplicates: "Exact Duplicates"
-        case .similarPhotos: "Similar Photos"
-        case .junk: "System Junk"
-        case .aiClutter: "AI Clutter"
-        case .localModels: "Local AI Models"
-        case .privacyCleanup: "Privacy Cleanup"
-        case .spaceLens: "Space Lens"
-        case .performance: "Performance"
-        case .maintenance: "Mac Health"
-        case .applications: "Applications"
-        case .appUpdates: "App Updater"
-        case .appSecurity: "App Security"
-        case .malwareScan: "Malware Scan"
-        case .appLeftovers: "App Leftovers"
-        case .startup: "Startup & Background"
-        case .deviceBackups: "Device Backups"
-        case .xcodeStorage: "Xcode Storage"
-        case .diagnosticReports: "Diagnostic Reports"
-        case .screenCleaning: "Screen Cleaning Mode"
-        case .trash: "Trash"
-        case .tools: "My Tools"
-        case .permissions: "Privacy & Permissions"
-        case .activity: "Activity"
-        case .settings: "Settings"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .overview: "rectangle.grid.2x2.fill"
-        case .smartScan: "sparkles"
-        case .largeFiles: "externaldrive.fill"
-        case .downloads: "arrow.down.circle"
-        case .duplicates: "doc.on.doc"
-        case .similarPhotos: "photo.on.rectangle.angled"
-        case .junk: "tray.full"
-        case .aiClutter: "cpu"
-        case .localModels: "shippingbox"
-        case .privacyCleanup: "hand.raised.slash"
-        case .spaceLens: "square.grid.3x3.fill"
-        case .performance: "gauge.with.dots.needle.67percent"
-        case .maintenance: "heart.text.square"
-        case .applications: "square.stack.3d.up"
-        case .appUpdates: "arrow.down.app"
-        case .appSecurity: "checkmark.shield"
-        case .malwareScan: "shield.lefthalf.filled"
-        case .appLeftovers: "folder.badge.questionmark"
-        case .startup: "power"
-        case .deviceBackups: "iphone.and.arrow.left.and.arrow.right"
-        case .xcodeStorage: "hammer"
-        case .diagnosticReports: "doc.text.magnifyingglass"
-        case .screenCleaning: "sparkles"
-        case .trash: "trash"
-        case .tools: "wrench.and.screwdriver"
-        case .permissions: "hand.raised"
-        case .activity: "clock.arrow.circlepath"
-        case .settings: "gearshape"
-        }
-    }
-
-    var navigationShortcutKey: Character? {
-        switch self {
-        case .overview: "1"
-        case .smartScan: "2"
-        case .largeFiles: "3"
-        case .duplicates: "4"
-        case .similarPhotos: "5"
-        case .junk: "6"
-        case .tools: "7"
-        case .permissions: "8"
-        case .activity: "9"
-        default: nil
-        }
-    }
-
-    static var navigationShortcutSections: [AppSection] {
-        allCases.filter { $0.navigationShortcutKey != nil }
-    }
-
-    var scanKind: ScanKind? {
-        switch self {
-        case .smartScan: .smart
-        case .largeFiles: .largeAndOld
-        case .duplicates: .duplicates
-        case .junk: .junk
-        case .aiClutter: .aiClutter
-        case .overview, .downloads, .trash, .localModels, .privacyCleanup, .similarPhotos, .spaceLens, .performance, .maintenance, .applications, .appUpdates, .appSecurity, .malwareScan, .appLeftovers, .startup, .deviceBackups, .xcodeStorage, .diagnosticReports, .screenCleaning, .tools, .permissions, .activity, .settings: nil
-        }
-    }
-}
-
 struct RootView: View {
     @ObservedObject var model: ScanViewModel
     @ObservedObject var monitor: SystemMonitor
     @ObservedObject var navigation: AppNavigationModel
-    @State private var showSetup = false
+    @State private var setupKind: ScanKind?
 
     var body: some View {
         NavigationSplitView {
             List {
-                Section("GET STARTED") {
+                Section("Workspace") {
                     sidebarRow(.overview)
                     sidebarRow(.smartScan)
                 }
-                Section("REVIEW FILES") {
+                Section("Storage") {
                     sidebarRow(.largeFiles)
+                    sidebarRow(.downloads)
                     sidebarRow(.duplicates)
                     sidebarRow(.similarPhotos)
                     sidebarRow(.junk)
@@ -157,7 +29,7 @@ struct RootView: View {
                     sidebarRow(.spaceLens)
                     sidebarRow(.deviceBackups)
                 }
-                Section("SYSTEM") {
+                Section("System") {
                     sidebarRow(.performance)
                     sidebarRow(.maintenance)
                     sidebarRow(.applications)
@@ -167,7 +39,7 @@ struct RootView: View {
                     sidebarRow(.appLeftovers)
                     sidebarRow(.startup)
                 }
-                Section("MORE") {
+                Section("More") {
                     sidebarRow(.tools)
                     sidebarRow(.permissions)
                     sidebarRow(.activity)
@@ -181,7 +53,7 @@ struct RootView: View {
             Group {
                 switch navigation.selectedSection ?? .overview {
                 case .overview:
-                    DashboardView(model: model, section: $navigation.selectedSection)
+                    HomeView(model: model, onNavigate: { navigation.selectedSection = $0 })
                 case .smartScan:
                     ScanWorkspaceView(
                         model: model,
@@ -195,7 +67,7 @@ struct RootView: View {
                         model: model,
                         kind: .smart,
                         titleOverride: "Downloads",
-                        subtitleOverride: "Scan the accessible parts of your Mac, then review findings from Downloads only.",
+                        subtitleOverride: "Review large files, exact duplicates, and other findings in your Downloads folder.",
                         initialLocation: .downloads
                     )
                 case .duplicates:
@@ -207,9 +79,9 @@ struct RootView: View {
                 case .aiClutter:
                     ScanWorkspaceView(model: model, kind: .aiClutter)
                 case .localModels:
-                    LocalAIModelsView(model: model, onOpenOverview: { navigation.selectedSection = .overview })
+                    LocalAIModelsView(model: model, onOpenPermissions: { navigation.selectedSection = .permissions })
                 case .privacyCleanup:
-                    BrowserPrivacyCleanupView(model: model, onOpenOverview: { navigation.selectedSection = .overview })
+                    BrowserPrivacyCleanupView(model: model, onOpenPermissions: { navigation.selectedSection = .permissions })
                 case .spaceLens:
                     SpaceLensView(model: model, section: $navigation.selectedSection)
                 case .performance:
@@ -229,11 +101,11 @@ struct RootView: View {
                 case .startup:
                     StartupView(model: model)
                 case .deviceBackups:
-                    DeviceBackupsView(model: model, onOpenOverview: { navigation.selectedSection = .overview })
+                    DeviceBackupsView(model: model, onOpenPermissions: { navigation.selectedSection = .permissions })
                 case .xcodeStorage:
-                    XcodeArchiveInventoryView(model: model, onOpenOverview: { navigation.selectedSection = .overview })
+                    XcodeArchiveInventoryView(model: model, onOpenPermissions: { navigation.selectedSection = .permissions })
                 case .diagnosticReports:
-                    DiagnosticReportsView(model: model, onOpenOverview: { navigation.selectedSection = .overview })
+                    DiagnosticReportsView(model: model, onOpenPermissions: { navigation.selectedSection = .permissions })
                 case .screenCleaning:
                     ScreenCleaningModeView()
                 case .trash:
@@ -262,38 +134,24 @@ struct RootView: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("section-content-\((navigation.selectedSection ?? .overview).rawValue)")
         }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkle.magnifyingglass")
-                        .foregroundStyle(MacCleanerTheme.accent)
-                    Text("Mac Cleaner")
-                        .fontWeight(.semibold)
-                }
-            }
-        }
-        .onAppear {
-            if !model.scanNoticeAccepted { showSetup = true }
-        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if model.scanNoticeAccepted,
-               navigation.selectedSection == .permissions,
+               navigation.selectedSection == .permissions
+                   || (navigation.selectedSection?.scanKind != nil && model.standardFoldersChecked),
                !model.isScanning {
                 model.refreshDiskAccessStatusInBackground()
             }
         }
-        .onChange(of: model.scanSetupRequested) { _, requested in
-            if requested {
-                showSetup = true
-                model.clearScanSetupRequest()
-            }
+        .onChange(of: model.scanSetupKind) { _, kind in
+            guard let kind else { return }
+            setupKind = kind
+            model.clearScanSetupRequest()
         }
-        .sheet(isPresented: $showSetup) {
-            SetupGuideView(model: model, onScanStarted: {
-                showSetup = false
-                navigation.selectedSection = .smartScan
+        .sheet(item: $setupKind) { kind in
+            SetupGuideView(model: model, kind: kind, onScanStarted: {
+                setupKind = nil
             }, onDismiss: {
-                showSetup = false
+                setupKind = nil
             })
         }
     }
@@ -322,13 +180,15 @@ struct RootView: View {
 
 struct SetupGuideView: View {
     @ObservedObject var model: ScanViewModel
+    let kind: ScanKind
     let onScanStarted: () -> Void
     let onDismiss: () -> Void
     @State private var acknowledged = false
     @State private var includePhotosAccess = false
 
-    init(model: ScanViewModel, onScanStarted: @escaping () -> Void, onDismiss: @escaping () -> Void) {
+    init(model: ScanViewModel, kind: ScanKind = .smart, onScanStarted: @escaping () -> Void, onDismiss: @escaping () -> Void) {
         self.model = model
+        self.kind = kind
         self.onScanStarted = onScanStarted
         self.onDismiss = onDismiss
         _acknowledged = State(initialValue: model.scanNoticeAccepted)
@@ -343,7 +203,7 @@ struct SetupGuideView: View {
                     .frame(width: 54, height: 54)
                     .background(MacCleanerTheme.accentSoft, in: RoundedRectangle(cornerRadius: 15))
                 VStack(alignment: .leading, spacing: 4) {
-                Text("One guided setup").font(.title2.weight(.semibold))
+                    Text("Whole-Mac scan access").font(.title2.weight(.semibold))
                     Text("Agree once, enable access in macOS once, then scan without choosing folders.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -406,265 +266,18 @@ struct SetupGuideView: View {
                 Spacer()
                 Button(model.isPreparingFirstScan ? "Preparing Access…" : "Set Up and Scan") {
                     model.acceptScanNoticeAndStart(
+                        kind: kind,
                         includePhotosAccess: includePhotosAccess,
                         onScanStarted: onScanStarted
                     )
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(MacCleanerTheme.accent)
-                .disabled(!acknowledged || model.isPreparingFirstScan || model.isScanning || model.isCleaning)
+                .disabled(!acknowledged || model.isPreparingFirstScan || model.scanControlsDisabled)
             }
         }
         .padding(26)
         .frame(width: 580)
-    }
-}
-
-private struct DashboardView: View {
-    @ObservedObject var model: ScanViewModel
-    @Binding var section: AppSection?
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("Make space, safely.")
-                        .font(.system(size: 30, weight: .semibold, design: .rounded))
-                        .foregroundStyle(MacCleanerTheme.primaryText)
-                    Text("Find files to review across your Mac. Nothing moves until you choose and confirm.")
-                        .font(.title3)
-                        .foregroundStyle(MacCleanerTheme.secondaryText)
-                }
-
-                HStack(alignment: .top, spacing: 16) {
-                    smartScanCard
-                        .frame(maxWidth: .infinity)
-                    storageCard
-                        .frame(width: 320)
-                }
-
-                VStack(alignment: .leading, spacing: 13) {
-                    Text("Common tasks")
-                        .font(.headline)
-                        .foregroundStyle(MacCleanerTheme.primaryText)
-                    HStack(spacing: 12) {
-                        DashboardShortcut(
-                            title: "Large & old files",
-                            detail: "Review what is taking up room",
-                            symbol: "externaldrive",
-                            action: { section = .largeFiles }
-                        )
-                        DashboardShortcut(
-                            title: "Exact duplicates",
-                            detail: "Keep one copy of each match",
-                            symbol: "doc.on.doc",
-                            action: { section = .duplicates }
-                        )
-                        DashboardShortcut(
-                            title: "System junk",
-                            detail: "Review caches, logs, and reports",
-                            symbol: "tray.full",
-                            action: { section = .junk }
-                        )
-                    }
-                }
-
-                HStack(spacing: 13) {
-                    Image(systemName: "checkmark.shield.fill")
-                        .font(.title3)
-                        .foregroundStyle(MacCleanerTheme.accent)
-                        .frame(width: 42, height: 42)
-                        .background(MacCleanerTheme.accentSoft, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("You stay in control")
-                            .font(.subheadline.weight(.semibold))
-                        Text("Scans are read-only. Selected files go to Trash only after you confirm.")
-                            .font(.callout)
-                            .foregroundStyle(MacCleanerTheme.secondaryText)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(15)
-                .cleanerCard(cornerRadius: 16)
-
-                recentActivity
-            }
-            .padding(28)
-            .frame(maxWidth: 1060, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
-    }
-
-    private var smartScanCard: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            Label("SMART SCAN", systemImage: "sparkles")
-                .font(.caption.weight(.bold))
-                .tracking(1.1)
-                .foregroundStyle(MacCleanerTheme.accent)
-
-            Text("A quick, safe check")
-                .font(.system(size: 21, weight: .semibold, design: .rounded))
-                .foregroundStyle(MacCleanerTheme.primaryText)
-
-            Text("Look for duplicates, large and old files, and recognized caches in one review.")
-                .font(.callout)
-                .foregroundStyle(MacCleanerTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
-
-            Button {
-                section = .smartScan
-                model.scanDisk(for: .smart)
-            } label: {
-                Label("Scan this Mac", systemImage: "magnifyingglass")
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(MacCleanerTheme.accent)
-        }
-        .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 218, alignment: .leading)
-        .background(
-            LinearGradient(
-                colors: [MacCleanerTheme.accentSoft, MacCleanerTheme.accentWash],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(MacCleanerTheme.accent.opacity(0.10), lineWidth: 1)
-        }
-    }
-
-    private var storageCard: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Label("STORAGE", systemImage: "internaldrive")
-                    .font(.caption.weight(.bold))
-                    .tracking(1)
-                    .foregroundStyle(MacCleanerTheme.secondaryText)
-                Spacer()
-                Button {
-                    model.refreshStorage()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.callout.weight(.medium))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(MacCleanerTheme.secondaryText)
-                .help("Refresh storage information")
-                .accessibilityLabel("Refresh storage information")
-            }
-            if model.storage.totalBytes > 0 {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(model.storage.availableBytes.formattedByteCount)
-                        .font(.system(size: 27, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(MacCleanerTheme.primaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text("available")
-                        .font(.callout)
-                        .foregroundStyle(MacCleanerTheme.secondaryText)
-                }
-
-                ProgressView(value: min(1, max(0, model.storage.usedFraction)))
-                    .tint(model.storage.usedFraction > 0.9 ? .orange : MacCleanerTheme.accent)
-                    .scaleEffect(x: 1, y: 1.35, anchor: .center)
-                    .padding(.vertical, 3)
-
-                VStack(alignment: .leading, spacing: 5) {
-                    storageMetric("Used", value: model.storage.usedBytes.formattedByteCount)
-                    storageMetric("Total", value: model.storage.totalBytes.formattedByteCount)
-                }
-            } else {
-                Text("Storage capacity isn’t available right now.")
-                    .font(.callout)
-                    .foregroundStyle(MacCleanerTheme.secondaryText)
-                    .frame(maxHeight: .infinity, alignment: .center)
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 218, alignment: .topLeading)
-        .cleanerCard()
-    }
-
-    private func storageMetric(_ title: String, value: String) -> some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(MacCleanerTheme.secondaryText)
-            Spacer()
-            Text(value)
-                .fontWeight(.medium)
-                .monospacedDigit()
-        }
-        .font(.caption)
-    }
-
-    private var recentActivity: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "clock.arrow.circlepath")
-                .foregroundStyle(MacCleanerTheme.secondaryText)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Recent activity")
-                    .font(.subheadline.weight(.semibold))
-                if let latest = model.activity.entries.first {
-                    Text("\(latest.title) · \(latest.date, style: .relative)")
-                        .font(.callout)
-                        .foregroundStyle(MacCleanerTheme.secondaryText)
-                        .lineLimit(1)
-                } else {
-                    Text("Your private scan summaries appear here.")
-                        .font(.callout)
-                        .foregroundStyle(MacCleanerTheme.secondaryText)
-                }
-            }
-            Spacer()
-            Button("View") { section = .activity }
-                .buttonStyle(.link)
-        }
-        .padding(.horizontal, 4)
-        .padding(.top, 2)
-    }
-}
-
-private struct DashboardShortcut: View {
-    let title: String
-    let detail: String
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(alignment: .top, spacing: 11) {
-                Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(MacCleanerTheme.accent)
-                    .frame(width: 38, height: 38)
-                    .background(MacCleanerTheme.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(MacCleanerTheme.primaryText)
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(MacCleanerTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(MacCleanerTheme.secondaryText.opacity(0.7))
-                    .padding(.top, 3)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .cleanerCard(cornerRadius: 16)
     }
 }
 
@@ -675,6 +288,28 @@ struct ScanWorkspaceView: View {
     var titleOverride: String? = nil
     var subtitleOverride: String? = nil
     var initialLocation: FindingLocation? = nil
+
+    private var isDownloads: Bool { initialLocation == .downloads }
+    private var downloadsFolder: URL {
+        SafeFilePolicy.accountHome.appendingPathComponent("Downloads", isDirectory: true)
+    }
+
+    private var review: ScanResult? {
+        guard let result = model.currentResult, result.kind.supportsReview(for: kind) else { return nil }
+        if isDownloads && !result.isWholeMac && result.rootPath != downloadsFolder.path
+            && !SafeFilePolicy.isInside(result.rootPath, root: downloadsFolder.path) {
+            return nil
+        }
+        return result
+    }
+
+    private func startScan() {
+        if isDownloads {
+            model.scanDownloads()
+        } else {
+            model.scanDisk(for: kind)
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -691,20 +326,23 @@ struct ScanWorkspaceView: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 8) {
                         Button {
-                            model.scanDisk(for: kind)
+                            startScan()
                         } label: {
-                            Label("Scan This Mac", systemImage: "magnifyingglass")
+                            Label(isDownloads ? "Scan Downloads" : "Scan This Mac", systemImage: "magnifyingglass")
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .tint(MacCleanerTheme.accent)
-                        .disabled(model.isScanning || model.isCleaning)
+                        .disabled(model.scanControlsDisabled)
 
-                        Button("Scan a specific folder…") {
-                            model.chooseFolder(for: kind)
+                        if !isDownloads {
+                            Button("Scan a specific folder…") {
+                                model.chooseFolder(for: kind)
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(model.scanControlsDisabled)
+                            .accessibilityIdentifier("scan-choose-folder")
                         }
-                        .buttonStyle(.link)
-                        .disabled(model.isScanning || model.isCleaning)
                     }
                 }
                 if kind == .largeAndOld {
@@ -762,97 +400,33 @@ struct ScanWorkspaceView: View {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .font(.callout).foregroundStyle(.orange)
                 }
-                if let result = model.currentResult {
-                    if result.wasTruncated {
-                        Label("Partial scan: reached the \(result.entryLimit.formatted())-item safety limit for files and folders. Some locations were not checked.", systemImage: "exclamationmark.triangle.fill")
-                            .font(.callout).foregroundStyle(.orange)
-                    }
-                    HStack(spacing: 18) {
-                        Label("\(result.entriesVisited.formatted()) files and folders checked", systemImage: "doc.text.magnifyingglass")
-                        Label("\(result.items.count.formatted()) findings", systemImage: "list.bullet")
-                        if result.skippedItems > 0 {
-                            Label("\(result.skippedItems.formatted()) locations not checked", systemImage: "lock")
-                        }
-                        if !result.excludedLocations.isEmpty {
-                            Label("\(result.excludedLocations.count.formatted()) excluded", systemImage: "folder.badge.minus")
-                        }
-                        Spacer()
-                        Text(result.rootPath == "/"
-                             ? "Scope: accessible areas on this Mac"
-                             : "Scope: \(result.rootPath)")
-                            .lineLimit(1).truncationMode(.middle)
-                            .foregroundStyle(.tertiary).help(result.rootPath)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
-                    if let message = model.scanResultPersistenceMessage {
-                        Label(message, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption).foregroundStyle(Color.orange)
-                            .textSelection(.enabled)
-                    } else if result.rootPath == "/", model.hasSavedFullDiskReview {
-                        Label("Saved review from \(result.finishedAt.formatted(date: .abbreviated, time: .shortened)) · available after restart", systemImage: "checkmark.circle")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if result.rootPath == "/" {
-                        Text("Desktop, Documents, Downloads, shared files, your account Library, accessible local account folders, selected system cache and log folders, and connected external drives are included when accessible. Normal app data in your Library is view-only; only recognized caches and logs can be reviewed for Trash. iCloud Desktop files already stored on this Mac appear as read-only results; Mac Cleaner does not download cloud-only files, hash iCloud items for duplicate matching, or move iCloud items to Trash. Other iCloud Drive areas, network drives, protected system areas, protected app data, and folders you excluded in Settings are skipped. Other account files and system-wide cache and log files are view-only; older reports in your account's standard DiagnosticReports folder have a separate review.")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if kind == .smart, result.rootPath == "/" {
-                        appSecuritySummary
-                    }
-                    if let count = result.cloudFilesLocallyAvailable {
-                        Label("\(count.formatted()) local iCloud Desktop files checked. These results are read-only.", systemImage: "icloud.and.arrow.down")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if result.cloudDesktopAccessUnavailable == true {
-                        HStack(spacing: 8) {
-                            Label("macOS blocked access to iCloud Desktop. Allow its read-only access once to include local files.", systemImage: "lock.icloud")
-                                .font(.caption).foregroundStyle(.orange)
-                            Button("Allow Desktop Access") { model.requestICloudDesktopAccess() }
-                                .buttonStyle(.link)
-                        }
-                    }
-                    if let count = result.cloudFilesNotLocallyAvailable, count > 0 {
-                        Label("\(count.formatted()) iCloud Drive items were not stored on this Mac and were skipped without downloading.", systemImage: "icloud.slash")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if !result.excludedLocations.isEmpty {
-                        DisclosureGroup("Show excluded folders (\(result.excludedLocations.count.formatted()))") {
-                            VStack(alignment: .leading, spacing: 4) {
-                                ForEach(result.excludedLocations, id: \.self) { path in
-                                    Text(path).font(.caption.monospaced()).textSelection(.enabled)
-                                }
-                                Text("Exclusions apply to this scan's summary and future scans until removed in Settings.")
-                                    .font(.caption)
+                if model.progress.stage == "Scan cancelled", !model.isScanning {
+                    Label(review == nil ? "Scan cancelled" : "Scan cancelled. Your previous review is still available.",
+                          systemImage: "xmark.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                if let result = review {
+                    ScanCoverageView(result: result, model: model)
+                    if result.isWholeMac && !model.hasReviewFileAccess && !model.isScanning {
+                        HStack {
+                            Label("Saved findings are view-only until disk access is available.", systemImage: "lock")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if model.standardFoldersChecked {
+                                Button("Open Full Disk Access Settings") { model.openFullDiskAccessSettings() }
+                                    .buttonStyle(.link)
                             }
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 5)
                         }
-                        .font(.caption)
                     }
-                    if result.skippedItems > 0 {
-                        DisclosureGroup("Review \(result.skippedItems.formatted()) locations the scan did not check") {
-                            VStack(alignment: .leading, spacing: 4) {
-                                ForEach(Array(result.displayedSkippedLocations.enumerated()), id: \.offset) { _, path in
-                                    Text(path).font(.caption.monospaced()).textSelection(.enabled)
-                                }
-                                if result.omittedSkippedLocationCount > 0 {
-                                    Text("\(result.omittedSkippedLocationCount.formatted()) additional locations could not be opened and are included in the count above.")
-                                        .font(.caption)
-                                }
-                                if result.skippedItems > result.skippedLocations.count {
-                                    Text("Only the first \(result.skippedLocations.count.formatted()) paths are stored in this summary.")
-                                        .font(.caption)
-                                }
-                                Text("For additional access, open System Settings → Privacy & Security → Full Disk Access. macOS can still protect some locations.")
-                                    .font(.caption)
-                            }
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 5)
-                        }
-                        .font(.caption)
+                    if kind == .smart, !isDownloads, result.isWholeMac {
+                        DisclosureGroup("App Security") { appSecuritySummary }
+                            .font(.callout)
                     }
+                } else if let message = model.scanResultPersistenceMessage, model.currentResult == nil {
+                    Label(message, systemImage: "exclamationmark.triangle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(20)
@@ -861,34 +435,22 @@ struct ScanWorkspaceView: View {
             .padding(.top, 22)
             .padding(.bottom, 18)
 
-            if let result = model.currentResult {
-                if result.items.isEmpty {
-                    VStack(spacing: 8) {
-                        ContentUnavailableView(
-                            model.lastTrashResult == nil ? "No matches in checked locations" : "Review complete",
-                            systemImage: model.lastTrashResult == nil ? "checkmark.circle" : "trash.circle",
-                            description: Text(model.lastTrashResult == nil
-                                ? "No files matched the scan rules in the locations that could be checked. Review any skipped locations above."
-                            : "The updated review has no remaining matching files.")
-                        )
-                        if let trash = model.lastTrashResult {
-                            VStack(spacing: 4) {
-                                Text("\(trash.moved.count) moved to Trash · \(trash.bytesMoved.formattedByteCount) · \(trash.failures.count) not moved.")
-                                Text("Nothing was permanently deleted.")
-                            }
-                            .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Button("Close review") { model.closeReview() }.buttonStyle(.link)
-                    }
-                } else {
-                    ScanResultList(model: model, result: result, initialLocation: initialLocation, reviewKind: kind)
-                        .id(kind)
-                        .onAppear { model.clearSelection() }
-                }
+            if let result = review {
+                ScanResultList(model: model, result: result, initialLocation: initialLocation, reviewKind: kind)
+                    .id(kind)
+                    .onAppear { model.clearSelection() }
+            } else if model.isRestoringReview {
+                ProgressView("Opening saved review…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if !model.isScanning {
                 folderPrompt
             } else {
                 Spacer()
+            }
+        }
+        .task(id: review?.finishedAt) {
+            if review?.isWholeMac == true && !model.hasReviewFileAccess {
+                model.refreshDiskAccessStatusInBackground()
             }
         }
         .sheet(isPresented: $model.trashConfirmationPresented) {
@@ -950,41 +512,13 @@ struct ScanWorkspaceView: View {
     }
 
     private var folderPrompt: some View {
-        VStack(spacing: 13) {
-            Image(systemName: "sparkle.magnifyingglass")
-                .font(.system(size: 36, weight: .regular))
-                .foregroundStyle(MacCleanerTheme.accent)
-                .frame(width: 68, height: 68)
-                .background(MacCleanerTheme.accentSoft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-
-            Text("Find files worth a closer look")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(MacCleanerTheme.primaryText)
-
-            Text(kind == .smart
-                 ? "Scan accessible files across your Mac, including Desktop, Documents, and Downloads, for items to review. Local iCloud Desktop files appear as read-only results; cloud-only files are not downloaded. Protected operating-system areas are skipped."
-                 : "Scan accessible files across your Mac for this type of item. Full Disk Access must be enabled in macOS. Nothing moves unless you select items and confirm.")
-                .font(.callout)
-                .foregroundStyle(MacCleanerTheme.secondaryText)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
-
-            Button {
-                model.scanDisk(for: kind)
-            } label: {
-                Label("Scan This Mac", systemImage: "magnifyingglass")
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(MacCleanerTheme.accent)
-            .padding(.top, 3)
-
-            Button("Or scan a specific folder…") {
-                model.chooseFolder(for: kind)
-            }
-            .buttonStyle(.link)
-        }
-        .padding(32)
+        ContentUnavailableView(
+            "No \(titleOverride ?? kind.title) review",
+            systemImage: "doc.text.magnifyingglass",
+            description: Text(isDownloads
+                ? "Scan Downloads to see what is taking up space in that folder."
+                : "Scan this Mac or choose a folder to see matching files here. Scans are read-only.")
+        )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -1481,7 +1015,7 @@ private struct SpaceLensResultsView: View {
                         .foregroundStyle(isSelected ? MacCleanerTheme.accent : .secondary)
                 }
                 .buttonStyle(.plain)
-                .disabled(model.isCleaning || isKeeper || SafeFilePolicy.isEssentialSystemLocation(finding.path))
+                .disabled(model.scanControlsDisabled || !model.hasReviewFileAccess || isKeeper || SafeFilePolicy.isEssentialSystemLocation(finding.path))
                 .help(isKeeper ? "Keep one copy of this exact-duplicate group." : "Select this scan finding for Trash review.")
                 .accessibilityLabel(
                     isKeeper ? "Kept copy: \(file.name)" : (isSelected ? "Deselect \(file.name)" : "Select \(file.name)")
@@ -1658,12 +1192,11 @@ private struct ScanResultList: View {
     @State private var groupByFileType = false
     @State private var visibleItems: [ScanItem] = []
     @State private var visibleLimit = 500
-    @State private var isFiltering = true
+    @State private var appliedQuery: ReviewQuery?
     @State private var scopedCount: Int?
-    @State private var scopedHasDuplicates = false
     @State private var categoryCounts: [FindingCategory: Int] = [:]
     @State private var locationCounts: [FindingLocation: Int] = [:]
-    @State private var visiblePotentialBytes: Int64?
+    @State private var matchingBytes: Int64 = 0
 
     init(model: ScanViewModel, result: ScanResult, initialLocation: FindingLocation? = nil, reviewKind: ScanKind = .smart) {
         self.model = model
@@ -1683,39 +1216,24 @@ private struct ScanResultList: View {
         let groupByFileType: Bool
     }
 
+    private var query: ReviewQuery {
+        ReviewQuery(finishedAt: result.finishedAt, count: result.items.count, search: searchText,
+                    category: categoryFilter, location: locationFilter, order: sortOrder, groupByFileType: groupByFileType)
+    }
+
+    private var isFiltering: Bool { appliedQuery != query }
+    private var isBusy: Bool { model.isScanning || model.isCleaning }
+    private var hasSelection: Bool { !model.selectedPaths.isEmpty }
+    private var canSelect: Bool { !isBusy && model.hasReviewFileAccess }
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("REVIEW FINDINGS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                Text("\(visibleItems.count.formatted()) shown of \((scopedCount.map { $0.formatted() } ?? "…")) · \(visiblePotentialBytes.map { $0.formattedByteCount } ?? "Calculating…") potential space to review")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                if !model.selectedPaths.isEmpty {
-                    Text("\(model.selectedItems.count) selected · \(model.selectedBytes.formattedByteCount)")
-                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                }
-                Button("Select low-risk visible") { model.selectAllEligible(from: renderedItems) }
-                    .buttonStyle(.link)
-                    .disabled(model.isCleaning || isFiltering)
-                    .help("Select only low-risk temporary files on the rows currently visible on this page.")
-                Button("Clear") { model.clearSelection() }.buttonStyle(.link).disabled(model.selectedPaths.isEmpty || model.isCleaning)
-                Button("Close review") { model.closeReview() }.buttonStyle(.link).disabled(model.isCleaning)
-                Button {
-                    model.requestTrashSelected()
-                } label: {
-                    Label("Move to Trash", systemImage: "trash")
-                }
-                .buttonStyle(.bordered)
-                .disabled(model.selectedPaths.isEmpty || model.isCleaning)
-            }
-            .padding(.horizontal, 22).padding(.vertical, 13)
-
             HStack(spacing: 12) {
                 TextField("Search names or locations", text: $searchText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 340)
+                    .accessibilityIdentifier("review-search")
                 Picker("Category", selection: $categoryFilter) {
-                    Text("All categories (\(scopedCount.map { $0.formatted() } ?? "…"))").tag(nil as FindingCategory?)
+                    Text("All categories").tag(nil as FindingCategory?)
                     ForEach(FindingCategory.allCases) { category in
                         let count = categoryCounts[category] ?? 0
                         if count > 0 {
@@ -1724,32 +1242,68 @@ private struct ScanResultList: View {
                     }
                 }
                 .labelsHidden()
-                .frame(width: 190)
+                .frame(width: 160)
                 Picker("Sort", selection: $sortOrder) {
                     ForEach(FindingSortOrder.allCases) { order in
                         Text(order.title).tag(order)
                     }
                 }
                 .labelsHidden()
-                .frame(width: 155)
+                .frame(width: 146)
                 Picker("Group", selection: $groupByFileType) {
                     Text("List").tag(false)
                     Text("By file type").tag(true)
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
-                .frame(width: 140)
-                .help("Group results by filename extension. Files without an extension are grouped together.")
-                Spacer()
-                Text(scopedHasDuplicates
-                     ? "Choose a copy to keep. Other accessible copies currently shown are checked for review; Trash requires confirmation."
-                     : "Nothing moves until you confirm.")
-                    .font(.caption2).foregroundStyle(.tertiary).lineLimit(3).multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 320, alignment: .trailing)
+                .frame(width: 130)
+                .help("Group by filename extension.")
             }
-            .padding(.horizontal, 22).padding(.bottom, 12)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 10)
 
-            if result.rootPath == "/" {
+            HStack(spacing: 10) {
+                if isFiltering {
+                    Text("Organizing findings…")
+                } else {
+                    let shown = min(visibleItems.count, visibleLimit)
+                    let matchCount = visibleItems.count
+                    Text(shown == matchCount
+                         ? "\(matchCount.formatted()) matching files · \(matchingBytes.formattedByteCount)"
+                         : "\(shown.formatted()) shown of \(matchCount.formatted()) matches · \(matchingBytes.formattedByteCount)")
+                        .help("Combined logical size of all matches in the current filters, including view-only items.")
+                        .accessibilityIdentifier("review-match-count")
+                }
+                Spacer(minLength: 4)
+                if hasSelection {
+                    Text("\(model.selectedPaths.count.formatted()) selected · \(model.selectedBytes.formattedByteCount)")
+                        .help("Selection can include items from other filters. You can review every selected path before moving files.")
+                }
+                Button("Clear") { model.clearSelection() }
+                    .buttonStyle(.link)
+                    .disabled(!hasSelection || isBusy)
+                Menu {
+                    Button("Select low-risk visible") { model.selectAllEligible(from: renderedItems) }
+                        .disabled(!canSelect || isFiltering || visibleItems.isEmpty)
+                    Button("Close review") { model.closeReview() }
+                        .disabled(isBusy)
+                } label: {
+                    Label("Review options", systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                Button("Review Trash Move…", systemImage: "trash") { model.requestTrashSelected() }
+                    .buttonStyle(.bordered)
+                    .disabled(!hasSelection || !canSelect || isFiltering)
+                    .accessibilityIdentifier("review-trash")
+            }
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 22)
+            .padding(.bottom, 11)
+
+            if result.isWholeMac && initialLocation == nil {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         Text("Review findings by location")
@@ -1809,26 +1363,37 @@ private struct ScanResultList: View {
             }
 
             List {
-                if groupByFileType {
-                    ForEach(visibleFileTypeGroups) { group in
-                        Section(header: Text("\(group.title) · \(group.count)")) {
-                            ForEach(group.items) { item in
-                                findingRow(item)
-                            }
-                        }
-                    }
-                } else {
-                    ForEach(Array(visibleItems.prefix(visibleLimit))) { item in
-                        findingRow(item)
-                    }
-                }
                 if isFiltering {
                     ProgressView("Organizing findings…")
                 } else if visibleItems.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
-                } else if visibleItems.count > visibleLimit {
-                    Button("Show 500 more (\(visibleItems.count - visibleLimit) remaining)") {
-                        visibleLimit += 500
+                    if !searchText.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
+                    } else {
+                        ContentUnavailableView(
+                            "No matching files",
+                            systemImage: "checkmark.circle",
+                            description: Text("No files matched in the checked locations under these filters.")
+                        )
+                    }
+                } else {
+                    if groupByFileType {
+                        ForEach(visibleFileTypeGroups) { group in
+                            Section(header: Text("\(group.title) · \(group.count.formatted())")) {
+                                ForEach(group.items) { item in
+                                    findingRow(item)
+                                }
+                            }
+                        }
+                    } else {
+                        ForEach(Array(visibleItems.prefix(visibleLimit))) { item in
+                            findingRow(item)
+                        }
+                    }
+                    if visibleItems.count > visibleLimit {
+                        Button("Show 500 more (\((visibleItems.count - visibleLimit).formatted()) remaining)") {
+                            visibleLimit += 500
+                        }
+                        .buttonStyle(.link)
                     }
                 }
             }
@@ -1841,52 +1406,55 @@ private struct ScanResultList: View {
             let items = result.items
             let homeDirectory = SafeFilePolicy.accountHome
             let kind = reviewKind
-            let summary = await Task.detached(priority: .utility) { () -> ([FindingCategory: Int], [FindingLocation: Int], Int, Bool) in
+            let fixedLocation = initialLocation
+            let summaryTask = Task.detached(priority: .utility) { () -> ([FindingCategory: Int], [FindingLocation: Int], Int) in
                 var counts: [FindingCategory: Int] = [:]
                 var locations: [FindingLocation: Int] = [:]
                 var total = 0
-                var hasDuplicates = false
-                for item in items where kind.includesInReview(categories: item.categories) {
-                    total += 1
-                    hasDuplicates = hasDuplicates || item.duplicateGroupID != nil
-                    for category in item.categories { counts[category, default: 0] += 1 }
+                for (index, item) in items.enumerated() {
+                    if index.isMultiple(of: 2048) && Task.isCancelled { break }
+                    guard kind.includesInReview(categories: item.categories) else { continue }
                     let location = FindingLocation.classify(item.path, homeDirectory: homeDirectory)
+                    guard fixedLocation == nil || fixedLocation == location else { continue }
+                    total += 1
+                    for category in item.categories { counts[category, default: 0] += 1 }
                     locations[location, default: 0] += 1
                 }
-                return (counts, locations, total, hasDuplicates)
-            }.value
+                return (counts, locations, total)
+            }
+            let summary = await withTaskCancellationHandler { await summaryTask.value } onCancel: { summaryTask.cancel() }
             guard !Task.isCancelled else { return }
             categoryCounts = summary.0
             locationCounts = summary.1
             scopedCount = summary.2
-            scopedHasDuplicates = summary.3
         }
         .onChange(of: result.finishedAt) { _, _ in
             locationFilter = initialLocation
         }
-        .task(id: ReviewQuery(finishedAt: result.finishedAt, count: result.items.count, search: searchText, category: categoryFilter, location: locationFilter, order: sortOrder, groupByFileType: groupByFileType)) {
-            isFiltering = true
+        .task(id: query) { [query] in
             visibleLimit = 500
             let items = result.items
-            let query = searchText
-            let category = categoryFilter
+            let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines)
+            let category = query.category
             let kind = reviewKind
-            let location = locationFilter
+            let location = query.location
             let homeDirectory = SafeFilePolicy.accountHome
-            let order = sortOrder
-            let shouldGroupByFileType = groupByFileType
+            let order = query.order
+            let shouldGroupByFileType = query.groupByFileType
             let operation = Task.detached(priority: .utility) { () -> ([ScanItem], Int64) in
                 var matches: [ScanItem] = []
                 var bytes: Int64 = 0
                 for (index, item) in items.enumerated() {
                     if index.isMultiple(of: 2048) && Task.isCancelled { return ([], 0) }
-                    let matchesCategory = category.map(item.categories.contains) ?? true
-                    let matchesLocation = location.map { $0.contains(item.path, homeDirectory: homeDirectory) } ?? true
-                    let matchesSearch = query.isEmpty || item.name.localizedCaseInsensitiveContains(query)
-                        || item.path.localizedCaseInsensitiveContains(query) || item.sourceApplication.localizedCaseInsensitiveContains(query)
-                    if kind.includesInReview(categories: item.categories) && matchesCategory && matchesLocation && matchesSearch {
+                    guard kind.includesInReview(categories: item.categories),
+                          category.map(item.categories.contains) ?? true,
+                          location.map({ $0.contains(item.path, homeDirectory: homeDirectory) }) ?? true
+                    else { continue }
+                    if search.isEmpty || item.name.localizedCaseInsensitiveContains(search)
+                        || item.path.localizedCaseInsensitiveContains(search)
+                        || item.sourceApplication.localizedCaseInsensitiveContains(search) {
                         matches.append(item)
-                        if item.duplicateGroupID == nil || item.path != item.suggestedKeepPath { bytes += item.size }
+                        bytes += item.size
                     }
                 }
                 if order != .largestFirst || shouldGroupByFileType {
@@ -1924,8 +1492,8 @@ private struct ScanResultList: View {
             let (matches, bytes) = await withTaskCancellationHandler { await operation.value } onCancel: { operation.cancel() }
             guard !Task.isCancelled else { return }
             visibleItems = matches
-            visiblePotentialBytes = bytes
-            isFiltering = false
+            matchingBytes = bytes
+            appliedQuery = query
         }
     }
 
@@ -1958,6 +1526,7 @@ private struct ScanResultList: View {
             item: item,
             sortOrder: sortOrder,
             selected: model.selectedPaths.contains(item.path),
+            selectionDisabled: !canSelect,
             viewOnlyLabel: SafeFilePolicy.isEssentialSystemLocation(item.path)
                 ? "System location — view only"
                 : (item.isCloudManaged == true
@@ -1969,7 +1538,7 @@ private struct ScanResultList: View {
                             : nil))),
             isDuplicateKeeper: keeperPath == item.path,
             isSuggestedKeeper: model.isSuggestedDuplicateKeeper(for: item),
-            chooseAsKeeper: { model.chooseDuplicateKeeper(for: item, among: visibleItems) },
+            chooseAsKeeper: { model.chooseDuplicateKeeper(for: item, among: renderedItems) },
             preview: {
                 if item.isCloudManaged == true,
                    !ICloudDesktopPolicy.isAvailableForReadOnlyPreview(item.url) {
@@ -1998,6 +1567,7 @@ private struct FindingRow: View {
     let item: ScanItem
     let sortOrder: FindingSortOrder
     let selected: Bool
+    let selectionDisabled: Bool
     let viewOnlyLabel: String?
     let isDuplicateKeeper: Bool
     let isSuggestedKeeper: Bool
@@ -2014,7 +1584,8 @@ private struct FindingRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isDuplicateKeeper ? "Keeping \(item.name)" : (selected ? "Deselect \(item.name)" : "Select \(item.name)"))
-            .disabled(viewOnlyLabel != nil || isDuplicateKeeper)
+            .accessibilityIdentifier("finding-select-\(item.name)")
+            .disabled(selectionDisabled || viewOnlyLabel != nil || isDuplicateKeeper)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(item.name).font(.body.weight(.medium)).lineLimit(1)
@@ -2047,13 +1618,6 @@ private struct FindingRow: View {
                     Label(viewOnlyLabel, systemImage: "lock")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
-                HStack(spacing: 10) {
-                    if item.categories.contains(.aiCacheCandidate) {
-                        Text("App: \(item.sourceApplication)")
-                    }
-                    Text(item.consequence).lineLimit(1)
-                }
-                .font(.caption2).foregroundStyle(.tertiary)
                 if item.duplicateGroupID != nil {
                     if isDuplicateKeeper {
                         Label(isSuggestedKeeper ? "Suggested keep" : "Keeping this copy", systemImage: "checkmark.circle.fill")
@@ -2065,7 +1629,8 @@ private struct FindingRow: View {
                         .buttonStyle(.link)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(MacCleanerTheme.accent)
-                        .help("Keep this copy. Other accessible copies will be checked for review.")
+                        .disabled(selectionDisabled)
+                        .help("Keep this copy. Other eligible copies shown on this page will be selected.")
                         .accessibilityLabel("Keep this copy: \(item.name)")
                     }
                 }
@@ -2079,7 +1644,6 @@ private struct FindingRow: View {
                             Text(reason)
                         }
                         Text("Source app: \(item.sourceApplication)")
-                        Text("Rule match: \(Int(item.confidence * 100))%. This describes how closely the file matched a scan rule; it is not a safety score.")
                         Text(item.consequence)
                     }
                     .font(.caption2).foregroundStyle(.secondary)
@@ -2109,6 +1673,7 @@ private struct FindingRow: View {
         }
         .padding(.vertical, 7)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -2444,7 +2009,7 @@ struct SettingsView: View {
                                 model.scanSavedFolder(folder.path)
                                 if model.isScanning { onScanStarted?() }
                             }
-                            .disabled(model.isScanning || model.isCleaning)
+                            .disabled(model.scanControlsDisabled)
                             Button("Remove") { model.removeSavedScanFolder(folder.path) }
                                 .disabled(model.isScanning || model.isCleaning)
                         }
@@ -2485,7 +2050,7 @@ struct SettingsView: View {
                     Button("Forget saved full-disk review", role: .destructive) {
                         model.forgetSavedFullDiskReview()
                     }
-                    .disabled(model.isScanning || model.isCleaning)
+                    .disabled(model.scanControlsDisabled)
                 } else {
                     Text("No saved full-disk review.")
                         .foregroundStyle(.secondary)

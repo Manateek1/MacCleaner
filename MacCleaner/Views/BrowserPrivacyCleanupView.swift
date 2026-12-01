@@ -3,7 +3,7 @@ import SwiftUI
 
 struct BrowserPrivacyCleanupView: View {
     @ObservedObject var model: ScanViewModel
-    let onOpenOverview: () -> Void
+    let onOpenPermissions: () -> Void
 
     @State private var inventory = BrowserPrivacyInventory(
         candidates: [],
@@ -174,10 +174,10 @@ struct BrowserPrivacyCleanupView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Full Disk Access is needed", systemImage: "lock.shield")
                 .font(.headline)
-            Text("Enable Mac Cleaner under Full Disk Access in System Settings, then return to Overview. This tool uses the same permission and does not ask for another one.")
+            Text("Enable Mac Cleaner under Full Disk Access in System Settings, then return here. This tool uses the same permission and does not ask for another one.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Button("Open Overview", action: onOpenOverview)
+            Button("Open Privacy & Permissions", action: onOpenPermissions)
                 .buttonStyle(.link)
         }
         .padding(16)

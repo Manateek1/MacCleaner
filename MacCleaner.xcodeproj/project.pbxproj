@@ -16,6 +16,7 @@
 		0ADDB99062C6D9C5B2FA5051 /* MalwareScanServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098081E72F824DCE7E11A8FA /* MalwareScanServiceTests.swift */; };
 		0B53C3B432A9C6FFD2F8DC10 /* ScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAED435EE3207F05C1B3CCD4 /* ScanViewModel.swift */; };
 		0F9516D46CFE663FE07C1081 /* ApplicationRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62264E0530261689A98907D8 /* ApplicationRemovalTests.swift */; };
+		1730BD1E3CD1E192D5514DF0 /* ScanCoverageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D427F6D0CF51CA3A0264ACA /* ScanCoverageView.swift */; };
 		1CAA506C29CAE8939D806106 /* LocalTimeMachineSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB113A45041B8EF89E65AF1E /* LocalTimeMachineSnapshots.swift */; };
 		1D2D355E949EDC3390234A8D /* MacCleanerAppearancePreferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B9D5685617D92D23C0F28F /* MacCleanerAppearancePreferenceTests.swift */; };
 		1F7BE0718A50FEAC119B7253 /* MalwareScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69F54D7E9ECA64EB0D757A9 /* MalwareScanView.swift */; };
@@ -92,6 +93,7 @@
 		B4B86A2741B416ABB7ED7453 /* MenuBarPopoverUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7F6EA1776E7F89A82D46E7 /* MenuBarPopoverUITests.swift */; };
 		B6529C36678679B01FEFFBE9 /* LocalProtectionStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC29DBAD58AA762813312413 /* LocalProtectionStatusTests.swift */; };
 		B6F348FB26A085523EC38965 /* LocalMacOSUpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8A5D1304680CF7CEF6CD78D /* LocalMacOSUpdateServiceTests.swift */; };
+		BCB50A9BF9F796A0EAC2EE94 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35DF00A0AC96606DD965CDD9 /* HomeView.swift */; };
 		BF93155985F4F3A295E0DCF1 /* DuplicateKeepSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B1A64C4A3D77A7B78C5200 /* DuplicateKeepSelectionTests.swift */; };
 		C28F4C5A026B18E17F923AE1 /* ReviewScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B86AB28766E1CF298DFE6D6C /* ReviewScopeTests.swift */; };
 		C35DD6AD1971ADF0792EF8EC /* XcodeDeviceSupportInventoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF607B90A37B3D7CD310479 /* XcodeDeviceSupportInventoryTests.swift */; };
@@ -113,6 +115,7 @@
 		D4688254599DD1E1EA3E6125 /* FullDiskAccessProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC117CF538139E2010F3BBB /* FullDiskAccessProbe.swift */; };
 		D7BEF006697F1CBDDF16E093 /* ScreenCleaningSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FA58A05C134DFC8A063D83 /* ScreenCleaningSession.swift */; };
 		D9FD38C1F7E9838FECB01365 /* StartupInventoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9235CC8EDD3DFC6E2B88D8 /* StartupInventoryTests.swift */; };
+		DDC6E8B7867A73CE9335CBF2 /* ScanReviewWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93699969E421F4CBF7C2433 /* ScanReviewWorkflowTests.swift */; };
 		E00FD9A5CFB6648BE790B9B2 /* DiagnosticReportInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D1E318D3A9F607B29D9500 /* DiagnosticReportInventory.swift */; };
 		E2569811EA52FFE53F714380 /* ActivityNotificationServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98B4F7FB67C7DA77261362C1 /* ActivityNotificationServiceTests.swift */; };
 		E9EC854F8526DFC0118DFB5F /* MacHealthMaintenanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B8A40648A3BDCD227E5295 /* MacHealthMaintenanceView.swift */; };
@@ -157,6 +160,7 @@
 		0B5628D354985A15898BC6AE /* MacCleanerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCleanerApp.swift; sourceTree = "<group>"; };
 		0B72EE5DF56A55B3E4A3F88B /* BrowserPrivacyCleanupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPrivacyCleanupServiceTests.swift; sourceTree = "<group>"; };
 		0D2A2B936A278031D89B565A /* BrowserPrivacyCleanupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPrivacyCleanupService.swift; sourceTree = "<group>"; };
+		0D427F6D0CF51CA3A0264ACA /* ScanCoverageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCoverageView.swift; sourceTree = "<group>"; };
 		0D6B46BDE8C278D70A6BF94B /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		10B9D5685617D92D23C0F28F /* MacCleanerAppearancePreferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCleanerAppearancePreferenceTests.swift; sourceTree = "<group>"; };
 		13A97F6060AB61823DC63E1D /* XcodeArchiveInventoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XcodeArchiveInventoryTests.swift; sourceTree = "<group>"; };
@@ -177,6 +181,7 @@
 		31BCE57BFED1186975374F2C /* MacCleaner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacCleaner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31D922D163C1C2DABB9F4E97 /* ApplicationVersionObservationTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationVersionObservationTracker.swift; sourceTree = "<group>"; };
 		32172D0EC3B3209F5A190E89 /* DeviceBackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBackupServiceTests.swift; sourceTree = "<group>"; };
+		35DF00A0AC96606DD965CDD9 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		36CDABD1290AD55BF56A8607 /* ActivityTrends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTrends.swift; sourceTree = "<group>"; };
 		3AEDB33F8FB0C152EFCB6467 /* ProcessActivitySampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessActivitySampler.swift; sourceTree = "<group>"; };
 		3BAB98AAD84B346083A1A431 /* MacCleanerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacCleanerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -236,6 +241,7 @@
 		B4C049EC0025CA4FC60EF50C /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		B4E8DAF4BF3F77678728254B /* ApplicationSecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationSecurityView.swift; sourceTree = "<group>"; };
 		B86AB28766E1CF298DFE6D6C /* ReviewScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewScopeTests.swift; sourceTree = "<group>"; };
+		B93699969E421F4CBF7C2433 /* ScanReviewWorkflowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanReviewWorkflowTests.swift; sourceTree = "<group>"; };
 		BA5E48D6EF8CE02640C2EB10 /* LocalMacOSUpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMacOSUpdateService.swift; sourceTree = "<group>"; };
 		BBC71304EFC7269714F1716E /* ApplicationUpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationUpdateServiceTests.swift; sourceTree = "<group>"; };
 		BCE672907E656B0385C8971E /* PhotosLibrarySimilarPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosLibrarySimilarPhotosView.swift; sourceTree = "<group>"; };
@@ -306,6 +312,7 @@
 				9DAE02493DB860E871EB9035 /* BrowserPrivacyCleanupView.swift */,
 				F7EE27AA7A8A5A5ABD0D7413 /* DeviceBackupsView.swift */,
 				E0B58149AF150038F9B25493 /* DiagnosticReportsView.swift */,
+				35DF00A0AC96606DD965CDD9 /* HomeView.swift */,
 				A7C6D7FEBBF58CDF3F145F70 /* LocalAIModelsView.swift */,
 				47811967A9AF3E00EAE37F4B /* MacCleanerTheme.swift */,
 				53B8A40648A3BDCD227E5295 /* MacHealthMaintenanceView.swift */,
@@ -315,6 +322,7 @@
 				B4C049EC0025CA4FC60EF50C /* PermissionsView.swift */,
 				BCE672907E656B0385C8971E /* PhotosLibrarySimilarPhotosView.swift */,
 				EC163EC6DAF042B2A36D8024 /* RootView.swift */,
+				0D427F6D0CF51CA3A0264ACA /* ScanCoverageView.swift */,
 				1D900F91C183AF71C354B5C8 /* ScreenCleaningModeView.swift */,
 				41841B6F4838D7F1620401E5 /* SimilarPhotosView.swift */,
 				A0F2F555D925CFA0EDB7B33B /* StartupView.swift */,
@@ -371,6 +379,7 @@
 				592EE01DDA59787B3B85E2F6 /* SafeFileAccessTests.swift */,
 				FE1C48B2B8EA23F7C42D4B05 /* SavedScanFolderStoreTests.swift */,
 				7183EC41023799359D1E3DEF /* ScanExclusionsTests.swift */,
+				B93699969E421F4CBF7C2433 /* ScanReviewWorkflowTests.swift */,
 				1DD6F9B70F1A95599E112300 /* ScreenCleaningSessionTests.swift */,
 				DED7A04B83A763178366E870 /* SettingsPreferenceResetTests.swift */,
 				973745CA42B454048D91887A /* SimilarPhotoScannerTests.swift */,
@@ -635,6 +644,7 @@
 				42EFE8E99FE8701787EE5547 /* SafeFileAccessTests.swift in Sources */,
 				79C9542F6E55D6296C307D1E /* SavedScanFolderStoreTests.swift in Sources */,
 				F34A43883FCC2B9E5B153D52 /* ScanExclusionsTests.swift in Sources */,
+				DDC6E8B7867A73CE9335CBF2 /* ScanReviewWorkflowTests.swift in Sources */,
 				FD7BC1D6993003869DAD17B0 /* ScreenCleaningSessionTests.swift in Sources */,
 				929390A7654F91D90FA74FD8 /* SettingsPreferenceResetTests.swift in Sources */,
 				FDFCE1618FAD1A5ADED8B630 /* SimilarPhotoScannerTests.swift in Sources */,
@@ -677,6 +687,7 @@
 				4E1304B83E37A88A7F074D9C /* DiagnosticsExport.swift in Sources */,
 				23E81C83659A1B0D9F1772B7 /* FileScanner.swift in Sources */,
 				D4688254599DD1E1EA3E6125 /* FullDiskAccessProbe.swift in Sources */,
+				BCB50A9BF9F796A0EAC2EE94 /* HomeView.swift in Sources */,
 				024DB513D727E4872A898638 /* HomebrewCaskUpdateService.swift in Sources */,
 				8935E3D776FB40F824FEB899 /* ImageIOPhotoTypePolicy.swift in Sources */,
 				833E5E558A4F7A825F2308BD /* LegacySandboxDataMigration.swift in Sources */,
@@ -707,6 +718,7 @@
 				7CB56DDFB8E836AD382CBB35 /* SafeFileAccess.swift in Sources */,
 				205C4D676E591401A111A5A4 /* SafeFilePolicy.swift in Sources */,
 				D3A029A5BE71588571A9F9EA /* SavedScanFolderStore.swift in Sources */,
+				1730BD1E3CD1E192D5514DF0 /* ScanCoverageView.swift in Sources */,
 				4691689BAB9F2BD466D0C116 /* ScanExclusions.swift in Sources */,
 				A2A739CD89E7D0AB590D24A8 /* ScanModels.swift in Sources */,
 				0B53C3B432A9C6FFD2F8DC10 /* ScanViewModel.swift in Sources */,
@@ -752,7 +764,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 112;
+				CURRENT_PROJECT_VERSION = 113;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Cleaner";
@@ -766,7 +778,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.9;
+				MARKETING_VERSION = 0.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.manateek1.MacCleaner;
 				SDKROOT = macosx;
 			};
@@ -913,7 +925,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 112;
+				CURRENT_PROJECT_VERSION = 113;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Cleaner";
@@ -927,7 +939,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.9;
+				MARKETING_VERSION = 0.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.manateek1.MacCleaner;
 				SDKROOT = macosx;
 			};
@@ -1100,7 +1112,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 112;
+				CURRENT_PROJECT_VERSION = 113;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1115,7 +1127,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.9;
+				MARKETING_VERSION = 0.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.manateek1.MacCleaner;
 				SDKROOT = macosx;
 			};

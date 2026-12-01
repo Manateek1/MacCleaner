@@ -16,13 +16,13 @@ download.
 
 ## What works
 
-- Native SwiftUI macOS app with Overview, Smart Scan, Large & Old Files,
+- Native SwiftUI macOS app with Home, Smart Scan, Large & Old Files,
   Downloads, Exact Duplicates, Similar Photos, System Junk, AI Clutter, Space Lens,
   Local AI Models, Privacy Cleanup, Performance, Applications, App Updater, App
   Security, Malware Scan, App Leftovers, Startup & Background, Trash, My Tools, Privacy &
   Permissions, Activity, Xcode Storage, Diagnostic Reports, and Settings.
-- Light, blue-accented dashboard with a custom Mac Cleaner app icon and
-  direct sidebar navigation.
+- Home brings together startup-disk usage, recent reviews, favorite tools,
+  and shortcuts for common storage, app, and health tasks.
 - A guided first-run setup explains local file access and offers optional
   Photos access. After Full Disk Access is enabled once in System Settings,
   Smart Scan opens the whole-Mac scan directly without a folder picker.
@@ -90,8 +90,8 @@ download.
   category filters with finding counts, size/date sorting, scan progress and
   cancellation, and size/age settings. Full-disk results can also be reviewed
   by Desktop, Documents, Downloads, Pictures, or other checked locations.
-- The Downloads shortcut scans accessible parts of the Mac and filters the
-  review to Downloads. The Trash shortcut opens Finder for restoring or
+- Downloads scans just your Downloads folder. It can also show Downloads
+  findings from a compatible whole-Mac scan. The Trash shortcut opens Finder for restoring or
   managing trashed items; Mac Cleaner never empties Trash.
 - Space Lens shows a proportional map and folder drill-down for the files the
   latest scan checked, with previews of findings in each folder.
