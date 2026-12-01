@@ -3,7 +3,7 @@ import SwiftUI
 
 struct XcodeArchiveInventoryView: View {
     @ObservedObject var model: ScanViewModel
-    let onOpenOverview: () -> Void
+    let onOpenPermissions: () -> Void
 
     @State private var inventory: XcodeStorageScanResult?
     @State private var isScanning = false
@@ -148,7 +148,7 @@ struct XcodeArchiveInventoryView: View {
             Text("Enable Mac Cleaner under Full Disk Access in System Settings. This tool uses that same permission and does not ask for another one.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Button("Open Overview", action: onOpenOverview)
+            Button("Open Privacy & Permissions", action: onOpenPermissions)
                 .buttonStyle(.link)
         }
         .padding(16)

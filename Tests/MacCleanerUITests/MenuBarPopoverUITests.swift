@@ -16,6 +16,7 @@ final class MenuBarPopoverUITests: XCTestCase {
             "overview",
             "smartScan",
             "largeFiles",
+            "downloads",
             "duplicates",
             "similarPhotos",
             "junk",
@@ -61,6 +62,117 @@ final class MenuBarPopoverUITests: XCTestCase {
                 .firstMatch
             XCTAssertTrue(content.waitForExistence(timeout: 5), "The \(section) screen should open.")
         }
+    }
+
+    @MainActor
+    func testHomeOpensOnFirstLaunchAndLinksToTools() {
+        let app = XCUIApplication(bundleIdentifier: "com.manateek1.MacCleaner")
+        app.launchArguments += ["-MacCleaner.scanNoticeAcceptedVersion", "0", "-MacCleaner.activityRecordingEnabled", "NO"]
+        app.launch()
+
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Home"].exists)
+        XCTAssertTrue(app.staticTexts["Startup Disk"].exists)
+
+        let links = [
+            ("home-open-scan", "smartScan"),
+            ("home-tool-spaceLens", "spaceLens"),
+            ("home-tool-duplicates", "duplicates"),
+            ("Browse All Tools", "tools")
+        ]
+        for (button, section) in links {
+            let link = button == "home-tool-spaceLens" ? app.links[button] : app.buttons[button]
+            XCTAssertTrue(link.waitForExistence(timeout: 5), "Home should show \(button).")
+            link.click()
+            let content = app.descendants(matching: .any)
+                .matching(identifier: "section-content-\(section)").firstMatch
+            XCTAssertTrue(content.waitForExistence(timeout: 5), "Home should open \(section).")
+            window.typeKey("1", modifierFlags: .command)
+        }
+    }
+
+    @MainActor
+    func testFolderScanFiltersFixturesAndRequiresTrashConfirmation() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacCleaner-UI-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let first = folder.appendingPathComponent("sample-original.txt")
+        let second = folder.appendingPathComponent("sample-copy.txt")
+        let contents = Data(repeating: 52, count: 32_768)
+        try contents.write(to: first)
+        try contents.write(to: second)
+
+        let app = XCUIApplication(bundleIdentifier: "com.manateek1.MacCleaner")
+        app.launchArguments += ["-MacCleaner.activityRecordingEnabled", "NO"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        window.typeKey("4", modifierFlags: .command)
+
+        let chooseFolder = app.buttons["scan-choose-folder"]
+        expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: chooseFolder)
+        waitForExpectations(timeout: 10)
+        chooseFolder.click()
+        let scanButton = app.buttons["Scan Folder"].firstMatch
+        XCTAssertTrue(scanButton.waitForExistence(timeout: 5))
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        let pathField = app.textFields["PathTextField"].firstMatch
+        XCTAssertTrue(pathField.waitForExistence(timeout: 5))
+        pathField.click()
+        pathField.typeKey("a", modifierFlags: .command)
+        pathField.typeText(folder.path + "/")
+        pathField.typeKey(.return, modifierFlags: [])
+        scanButton.click()
+
+        let count = app.staticTexts["review-match-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        XCTAssertTrue((count.value as? String ?? count.label).hasPrefix("2 matching files"))
+        let reviewTrash = app.buttons["review-trash"]
+        XCTAssertFalse(reviewTrash.isEnabled)
+
+        let search = app.textFields["review-search"]
+        search.click()
+        search.typeText("no matching filename")
+        let noResults = NSPredicate(format: "exists == true AND (label BEGINSWITH %@ OR value BEGINSWITH %@)", "0 matching files", "0 matching files")
+        expectation(for: noResults, evaluatedWith: count)
+        waitForExpectations(timeout: 5)
+        search.typeKey("a", modifierFlags: .command)
+        search.typeKey(.delete, modifierFlags: [])
+        let bothResults = NSPredicate(format: "exists == true AND (label BEGINSWITH %@ OR value BEGINSWITH %@)", "2 matching files", "2 matching files")
+        expectation(for: bothResults, evaluatedWith: count)
+        waitForExpectations(timeout: 5)
+
+        let selectionLabel = NSPredicate(format: "label BEGINSWITH %@", "Select sample-")
+        let selectable = app.buttons.matching(selectionLabel).firstMatch
+        if selectable.exists {
+            selectable.click()
+        } else {
+            let row = app.descendants(matching: .any).matching(selectionLabel).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 12, dy: 17)).click()
+        }
+        XCTAssertTrue(reviewTrash.isEnabled)
+        reviewTrash.click()
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.click()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: first.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+
+        window.typeKey("2", modifierFlags: .command)
+        let emptySmartScan = app.staticTexts
+            .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "No Smart Scan review", "No Smart Scan review"))
+            .firstMatch
+        XCTAssertTrue(emptySmartScan.waitForExistence(timeout: 5))
+        window.typeKey("1", modifierFlags: .command)
+        let latestReview = app.buttons["home-open-latest-review"]
+        XCTAssertTrue(latestReview.waitForExistence(timeout: 5))
+        latestReview.click()
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertFalse(reviewTrash.isEnabled)
     }
 
     @MainActor

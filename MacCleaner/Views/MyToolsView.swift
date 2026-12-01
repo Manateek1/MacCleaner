@@ -145,7 +145,7 @@ struct MyToolsView: View {
         MyTool(section: .overview, summary: "Check available storage and jump into common cleanup tasks."),
         MyTool(section: .smartScan, summary: "Scan accessible areas of your Mac for files worth reviewing."),
         MyTool(section: .largeFiles, summary: "Find large and older files, then preview them before deciding."),
-        MyTool(section: .downloads, summary: "Scan your Mac, then show review findings from Downloads."),
+        MyTool(section: .downloads, summary: "Scan Downloads and review findings from that folder."),
         MyTool(section: .duplicates, summary: "Find byte-for-byte copies and keep at least one copy."),
         MyTool(section: .similarPhotos, summary: "Compare similar pictures from your Mac or Photos library."),
         MyTool(section: .junk, summary: "Review recognized caches, logs, and temporary files."),

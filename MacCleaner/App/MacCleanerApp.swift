@@ -23,10 +23,11 @@ struct MacCleanerApp: App {
     var body: some Scene {
         WindowGroup("Mac Cleaner", id: "main") {
             RootView(model: model, monitor: systemMonitor, navigation: navigation)
-                .frame(minWidth: 980, minHeight: 600)
+                .frame(minWidth: 930, minHeight: 600)
                 .tint(MacCleanerTheme.accent)
                 .preferredColorScheme(preferredColorScheme)
         }
+        .defaultSize(width: 1100, height: 740)
         .windowToolbarStyle(.unified)
         .commands {
             CommandMenu("Navigate") {

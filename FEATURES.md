@@ -21,7 +21,7 @@ extensions, and browser messaging are outside the requested scope.
   user enables it once in System Settings; no folder picker is needed for each
   scan. Photos is requested only when the user selects it and is not requested
   again after macOS records a choice.
-- Overview with live volume capacity information.
+- Home with startup-disk capacity, recent reviews, favorite tools, and task shortcuts.
 - Local disk scans after Mac Cleaner confirms it can open Documents and
   Downloads. This permission check opens only those two directories; it does
   not list their contents. If macOS blocks access, Mac Cleaner opens the

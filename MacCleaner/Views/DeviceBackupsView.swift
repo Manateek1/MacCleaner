@@ -3,7 +3,7 @@ import SwiftUI
 
 struct DeviceBackupsView: View {
     @ObservedObject var model: ScanViewModel
-    let onOpenOverview: () -> Void
+    let onOpenPermissions: () -> Void
     @State private var inventory = DeviceBackupInventory(
         backups: [],
         isAvailable: false,
@@ -117,8 +117,8 @@ struct DeviceBackupsView: View {
             Text("Enable Mac Cleaner under Full Disk Access in System Settings. This tool uses that same permission and does not ask for another one.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Button("Open Overview") {
-                onOpenOverview()
+            Button("Open Privacy & Permissions") {
+                onOpenPermissions()
             }
             .buttonStyle(.link)
         }
